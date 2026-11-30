@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLuB Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0f2fe;
+            text-align: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        h1 {
+            color: #0369a1;
+            font-size: clamp(24px, 5vw, 36px); /* Passt Schriftgröße an Bildschirm an */
+        }
+        img {
+            width: 300px;
+            max-width: 85%; /* Schrumpft auf dem Handy automatisch mit */
+            height: auto;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .highscore-box {
+            background-color: white;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 18px;
+            color: #0284c7;
+            border: 2px solid #bae6fd;
+        }
+        .spiel-button {
+            display: inline-block;
+            background-color: #0284c7;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+        .spiel-button:hover {
+            background-color: #0369a1;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐟 Willkommen auf der BLuB-Website! 🐟</h1>
+
+    <!-- Dein BLuB-Bild (Dateiname ggf. an .png oder .jpg anpassen!) -->
+    <img src="BLuB.jpg" alt="Ein Bild von BLuB">
+    <br>
+
+    <!-- Zeigt den gespeicherten Rekord aus dem Spiel an -->
+    <div class="highscore-box">
+        🏆 Dein Rekord: <strong id="rekordAnzeige">0</strong> Punkte
+    </div>
+    <br>
+
+    <!-- Link zum Minispiel -->
+    <a href="BLuB_minispiel.html" class="spiel-button">🎮 Minispiel starten 🎮</a>
+
+    <script>
+        // Liest den gespeicherten Highscore aus dem Browser aus
+        let besterScore = localStorage.getItem("blubHighscore") || 0;
+        document.getElementById("rekordAnzeige").innerText = besterScore;
+    </script>
+
+</body>
+</html>

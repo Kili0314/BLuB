@@ -1,113 +1,154 @@
 <!DOCTYPE html>
 <html lang="de">
-    <head>
-        <meta charset="UTF-8">
-        <title>Testwebsite</title>
-        <style>
-            body { 
-                font-family: Arial, sans-serif;
-                background-color: #e0f2fe;
-                text-align: center;
-                padding-top: 30px;
-            }
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fang den BLuB!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0f2fe;
+            text-align: center;
+            margin: 0;
+            padding: 20px 10px;
+            user-select: none; /* Verhindert versehentliches Markieren beim schnellen Tippen */
+        }
+        .zurueck-link {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #0369a1;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        h1 {
+            margin: 5px 0 15px 0;
+            color: #0369a1;
+        }
+        #teich {
+            width: 92%;
+            max-width: 500px;
+            height: 350px;
+            background-color: #38bdf8;
+            border: 4px solid #0284c7;
+            border-radius: 15px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation; /* Macht Tippen auf dem Handy verzögerungsfrei */
+        }
+        #fisch {
+            font-size: 48px;
+            position: absolute;
+            top: 150px;
+            left: 130px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        button {
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0369a1;
+        }
+    </style>
+</head>
+<body>
 
-            #teich {
-                width: 500px;
-                height: 350px;
-                background-color: #38dbf8;
-                border: 4px solid #0284c7;
-                border-radius: 15px;
-                margin: 20px auto;
-                position: relative;
-                overflow: hidden;
-            }
+    <a href="BLuB_website.html" class="zurueck-link">⬅ Zurück zur BLuB-Startseite</a>
+    <h1>Fang den BLuB! 🐟</h1>
+    
+    <p>
+        Punkte: <strong id="punkte">0</strong> | 
+        Zeit: <strong id="zeit">15</strong>s | 
+        🏆 Rekord: <strong id="highscore">0</strong>
+    </p>
+    
+    <button onclick="spielStarten()">Spiel starten</button>
 
-            #fisch {
-                font-size: 45px;
-                position: absolute;
-                top: 120px;
-                left: 220px;
-                cursor: pointer;
-                user-select: none;
-                transition: 0.2s
-            }
+    <div id="teich">
+        <div id="fisch" onclick="fischGefangen()">🐟</div>
+    </div>
 
-            button {
-                background-color: #0284c7;
-                color: white;
-                border: none;
-                padding: 12px 24px;
-                font-size: 16px;
-                border-radius: 8px;
-                cursor: pointer;
-            }
-        </style>
-    </head>
-    <body>
-        
-        <h1>Fang den BLuB! 🐟</h1>
-        <p>Punkte: <strong id="punkte">0</strong> | Zeit: <strong id="zeit">15</strong>s</p>
+    <script>
+        let punkte = 0;
+        let zeit = 15;
+        let spielLaeuft = false;
+        let bewegungsTimer;
+        let zeitTimer;
 
-        <button onclick="spielStarten()">Spiel starten</button>
+        const fisch = document.getElementById("fisch");
+        const teich = document.getElementById("teich");
 
-        <div id="teich">
-            <div id="fisch" onclick="fischeGefangen()">🐟</div>
-        </div>
+        // Gespeicherten Highscore beim Laden anzeigen
+        let highscore = localStorage.getItem("blubHighscore") || 0;
+        document.getElementById("highscore").innerText = highscore;
 
-        <script>
-            let punkte = 0;
-            let zeit = 15;
-            let spielLaeuft = false;
-            let bewegungsTimer;
-            let zeitTimer;
-            
-            const fisch = document.getElementById("fisch");
+        function spielStarten() {
+            punkte = 0;
+            zeit = 15;
+            spielLaeuft = true;
+            document.getElementById("punkte").innerText = punkte;
+            document.getElementById("zeit").innerText = zeit;
 
-            function spielStarten() {
-                punkte = 0;
-                zeit = 15;
-                spielLaeuft = true;
-                document.getElementById("punkte").innerText = punkte;
+            clearInterval(bewegungsTimer);
+            clearInterval(zeitTimer);
+
+            fischBewegen();
+            bewegungsTimer = setInterval(fischBewegen, 1000);
+
+            zeitTimer = setInterval(function() {
+                zeit = zeit - 1;
                 document.getElementById("zeit").innerText = zeit;
 
-                clearInterval(bewegungsTimer);
-                clearInterval(zeitTimer);
-
-                bewegungsTimer = setInterval(fischBewegen, 1000);
-
-                zeitTimer = setInterval(function() {
-                    zeit = zeit - 1;
-                    document.getElementById("zeit").innerText = zeit;
-                
-                    if (zeit <= 0) {
-                        spielBeenden();
-                    }
-                }, 1000);
-            }
-
-            function fischBewegen() {
-                let zufallX = Math.floor(Math.random() * 440);
-                let zufallY = Math.floor(Math.random() * 290);
-
-                fisch.style.left = zufallX + "px";
-                fisch.style.top = zufallY + "px";
-            }
-
-            function fischeGefangen() {
-                if (spielLaeuft == true) {
-                    punkte = punkte + 1;
-                    document.getElementById("punkte").innerText = punkte;
-                    fischBewegen(); 
+                if (zeit <= 0) {
+                    spielBeenden();
                 }
-            }
+            }, 1000);
+        }
 
-            function spielBeenden()  {
-                spielLaeuft = false;
-                clearInterval(bewegungsTimer);
-                clearInterval(zeitTimer);
-                alert("Zeit vorbei! Du hast " + punkte + " Punkte erbeutet! 🐟");
+        function fischBewegen() {
+            // Berechnet maximale Position passend zur aktuellen Teich-Breite (PC & Handy!)
+            let maxX = teich.clientWidth - 65;
+            let maxY = teich.clientHeight - 65;
+
+            let zufallX = Math.floor(Math.random() * maxX);
+            let zufallY = Math.floor(Math.random() * maxY);
+
+            fisch.style.left = zufallX + "px";
+            fisch.style.top = zufallY + "px";
+        }
+
+        function fischGefangen() {
+            if (spielLaeuft === true) {
+                punkte = punkte + 1;
+                document.getElementById("punkte").innerText = punkte;
+                fischBewegen();
             }
-        </script>
-        
-    </body>
+        }
+
+        function spielBeenden() {
+            spielLaeuft = false;
+            clearInterval(bewegungsTimer);
+            clearInterval(zeitTimer);
+
+            // Prüfen, ob ein neuer Rekord aufgestellt wurde
+            if (punkte > highscore) {
+                highscore = punkte;
+                localStorage.setItem("blubHighscore", highscore);
+                document.getElementById("highscore").innerText = highscore;
+                alert("NEUER REKORD! Du hast " + punkte + " Punkte geschafft! 🏆🐟");
+            } else {
+                alert("Zeit vorbei! Du hast " + punkte + " Punkte geschafft! 🐟");
+            }
+        }
+    </script>
+
+</body>
 </html>
